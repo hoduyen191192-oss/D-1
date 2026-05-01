@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Tương Tác</title>
+    <style>
+        /* CSS Reset & Cơ bản */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7f6;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* I. Giao diện - A. Tiêu đề */
+        .header-title {
+            background-color: #007bff; /* Nền màu xanh dương */
+            color: red; /* Chữ màu đỏ */
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 26px;
+            font-weight: bold;
+            text-transform: uppercase;
+            /* Khung bo viền, nổi, 3D rõ ràng */
+            border: 5px solid #0056b3;
+            border-radius: 12px;
+            box-shadow: 
+                inset 3px 3px 6px rgba(255, 255, 255, 0.4), 
+                inset -3px -3px 6px rgba(0, 0, 0, 0.4),
+                5px 5px 15px rgba(0,0,0,0.3);
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+
+        .teacher-name {
+            color: #28a745; /* Chữ màu xanh lá cây */
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        /* I. Giao diện - B. Các nút dòng 3 */
+        .controls-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .login-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #007bff;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            background-color: #aaa !important;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .btn-start { background-color: #17a2b8; }
+        .btn-start:hover:not(:disabled) { background-color: #138496; }
+
+        .score-box {
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-display {
+            display: inline-block;
+            min-width: 60px;
+            height: 35px;
+            line-height: 35px;
+            background: #fff;
+            border: 2px solid #dc3545;
+            color: #dc3545;
+            text-align: center;
+            border-radius: 5px;
+            font-size: 18px;
+        }
+
+        .timer-box {
+            font-size: 18px;
+            font-weight: bold;
+            color: #d32f2f;
+            background: #fff;
+            padding: 5px 15px;
+            border-radius: 5px;
+            border: 2px solid #d32f2f;
+        }
+
+        /* I. Giao diện - Không gian hiện câu hỏi */
+        .questions-container {
+            height: 500px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            background: #fafafa;
+            margin-bottom: 20px;
+            /* Tùy chỉnh thanh cuộn */
+            scrollbar-width: thin;
+            scrollbar-color: #888 #f1f1f1;
+        }
+
+        .questions-container::-webkit-scrollbar { width: 10px; }
+        .questions-container::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 8px;}
+        .questions-container::-webkit-scrollbar-thumb { background: #888; border-radius: 8px; }
+        .questions-container::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        .question-item {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .option-label:hover {
+            background: #e2eef9;
+        }
+        
+        .option-label input {
+            margin-top: 4px;
+        }
+
+        .correct-ans {
+            background-color: #d4edda !important;
+            border: 1px solid #c3e6cb;
+            font-weight: bold;
+            color: #155724;
+        }
+
+        .wrong-ans {
+            background-color: #f8d7da !important;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        /* I. Giao diện - Các nút dòng cuối cùng */
+        .controls-bottom {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px 0;
+        }
+
+        .btn-submit { background-color: #28a745; }
+        .btn-submit:hover:not(:disabled) { background-color: #218838; }
+        
+        .btn-retry { background-color: #ffc107; color: #333; }
+        .btn-retry:hover:not(:disabled) { background-color: #e0a800; }
+        
+        .btn-show { background-color: #6c757d; }
+        .btn-show:hover:not(:disabled) { background-color: #5a6268; }
+
+        /* Custom Message Box */
+        #messageBox {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #343a40;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 1000;
+            font-weight: bold;
+        }
+
+        .show-message {
+            display: block !important;
+            animation: fadeInOut 3s ease-in-out forwards;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; top: 0px; }
+            10% { opacity: 1; top: 20px; }
+            90% { opacity: 1; top: 20px; }
+            100% { opacity: 0; top: 0px; display: none; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .controls-top { flex-direction: column; align-items: stretch; }
+            .login-area { flex-direction: column; }
+            .controls-bottom { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="messageBox"></div>
+
+    <div class="container">
+        <!-- Dòng 1: Tiêu đề -->
+        <div class="header-title">
+            Bài Kiểm Tra Tương Tác – ÔN TẬP THI TỐT NGHIỆP Lớp 12
+        </div>
+        
+        <!-- Dòng 2: Tên GV -->
+        <div class="teacher-name">GV HỒ THỊ DUYÊN</div>
+
+        <!-- Dòng 3: Bảng điều khiển trên -->
+        <div class="controls-top">
+            <div class="login-area">
+                <span style="font-weight:bold;">Đăng nhập:</span>
+                <input type="text" id="inputHoTen" placeholder="Họ và tên (*)" autocomplete="off">
+                <input type="text" id="inputLop" placeholder="Lớp (*)" autocomplete="off">
+                <button class="btn btn-start" id="btnStart" onclick="startTest()">Làm bài</button>
+            </div>
+            
+            <div class="score-box">
+                Điểm tổng: <span class="score-display" id="scoreDisplay"></span>
+            </div>
+
+            <div class="timer-box">
+                Đồng hồ: <span id="timerDisplay">1200</span> giây
+            </div>
+        </div>
+
+        <!-- Dòng 4: Không gian hiển thị câu hỏi -->
+        <div class="questions-container" id="questionsContainer">
+            <!-- Câu hỏi sẽ được render bằng JS vào đây -->
+        </div>
+
+        <!-- Dòng 5: Bảng điều khiển dưới -->
+        <div class="controls-bottom">
+            <button class="btn btn-submit" id="btnSubmit" onclick="submitTest()" disabled>Nộp bài</button>
+            <button class="btn btn-retry" id="btnRetry" onclick="retryTest()" disabled>Làm lại bài</button>
+            <button class="btn btn-show" id="btnShow" onclick="showAnswers()" disabled>Hiện đáp án</button>
+        </div>
+    </div>
+
+    <script>
+        // CẤU HÌNH GOOGLE APPS SCRIPT WEB APP URL
+        // Bắt buộc thay đổi link này thành link Web App của bạn
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz41MQvGaP-02hXMinrnYo3Lu6j_lmeinz4qA6B9A6mr3BQ1t_JAPDgYY1zRiQFOv3E/exec";
+
+        // NGÂN HÀNG CÂU HỎI (34 CÂU)
+        const questionsData = [
+            { id: 1, text: "Ở điều kiện thường, kim loại nào sau đây tồn tại ở thể lỏng?", options: { A: "Ag.", B: "Hg.", C: "Al.", D: "Cu." }, correct: "B" },
+            { id: 2, text: "Trong phức chất, số liên kết σ (sigma) tạo thành giữa một phối tử với nguyên tử trung tâm được gọi là dung lượng phối trí của phối tử đó. Cấu tạo của phức chất [Cu(OH<sub>2</sub>)<sub>6</sub>]<sup>2+</sup> hay [Cu(H<sub>2</sub>O)<sub>6</sub>]<sup>2+</sup> được cho ở hình bên. Dung lượng phối trí của mỗi phối tử H<sub>2</sub>O trong phức chất đã cho là", options: { A: "2.", B: "6.", C: "3.", D: "1." }, correct: "D" },
+            { id: 3, text: "Trong phức chất, số liên kết σ (sigma) tạo thành giữa một phối tử với nguyên tử kim loại trung tâm được gọi là dung lượng phối trí của phối tử đó. Cấu tạo của phức chất [Co(NH<sub>3</sub>)<sub>6</sub>]<sup>3+</sup> được cho ở hình bên. Dung lượng phối trí của mỗi phối tử NH<sub>3</sub> trong phức chất đã cho là", options: { A: "3.", B: "6.", C: "2.", D: "1." }, correct: "D" },
+            { id: 4, text: "Trong phòng thí nghiệm, dung dịch chất nào sau đây phù hợp để kiểm tra sự có mặt của ion Ca<sup>2+</sup>(aq)?", options: { A: "HCl.", B: "NaNO<sub>3</sub>.", C: "NaCl.", D: "Na<sub>2</sub>CO<sub>3</sub>." }, correct: "D" },
+            { id: 5, text: "Trong phòng thí nghiệm, dung dịch chất nào sau đây phù hợp để kiểm tra sự có mặt của ion SO<sub>4</sub><sup>2-</sup>(aq)?", options: { A: "NaCl.", B: "NaNO<sub>3</sub>.", C: "BaCl<sub>2</sub>.", D: "HCl." }, correct: "C" },
+            { id: 6, text: "Phản ứng điều chế ethanol từ ethene theo phương trình hóa học C<sub>2</sub>H<sub>4</sub> + H<sub>2</sub>O ⇌ C<sub>2</sub>H<sub>5</sub>OH là phản ứng", options: { A: "hydrogen hoá.", B: "trùng ngưng.", C: "ester hoá.", D: "hydrate hoá." }, correct: "D" },
+            { id: 7, text: "Phản ứng điều chế ethanol từ glucose theo phương trình hóa học C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2C<sub>2</sub>H<sub>5</sub>OH + 2CO<sub>2</sub> là phản ứng", options: { A: "trùng ngưng.", B: "thủy phân.", C: "lên men.", D: "ester hóa." }, correct: "C" },
+            { id: 8, text: "Từ phổ khối lượng, phân tử khối của ester X được xác định là 88. Công thức phù hợp với X là", options: { A: "CH<sub>3</sub>CH<sub>2</sub>OH.", B: "CH<sub>3</sub>COOC<sub>2</sub>H<sub>5</sub>.", C: "C<sub>3</sub>H<sub>7</sub>COOH.", D: "HCOOC<sub>2</sub>H<sub>5</sub>." }, correct: "B" },
+            { id: 9, text: "Từ phổ khối lượng, phân tử khối của ester X được xác định là 74. Công thức phù hợp với X là", options: { A: "C<sub>2</sub>H<sub>5</sub>COOH.", B: "C<sub>4</sub>H<sub>9</sub>OH.", C: "CH<sub>3</sub>COOCH<sub>3</sub>.", D: "HCOOCH<sub>3</sub>." }, correct: "C" },
+            { id: 10, text: "Tên gọi theo danh pháp thay thế của chất có công thức cấu tạo CH<sub>3</sub> – NH<sub>2</sub> là", options: { A: "methanamine.", B: "ethylamine.", C: "methylamine.", D: "ethanamine." }, correct: "A" },
+            { id: 11, text: "Tên gọi theo danh pháp thay thế của chất có công thức cấu tạo CH<sub>3</sub> – CH<sub>2</sub> – NH<sub>2</sub> là", options: { A: "methylamine.", B: "methanamine.", C: "ethanamine.", D: "ethylamine." }, correct: "C" },
+            { id: 12, text: "Trong phản ứng tách kim loại Cu từ CuSO<sub>4</sub> theo phương trình hoá học Zn(s) + CuSO<sub>4</sub>(aq) → ZnSO<sub>4</sub>(aq) + Cu(s), phương pháp tách kim loại nào sau đây đã được áp dụng?", options: { A: "Nhiệt luyện.", B: "Thủy luyện.", C: "Điện phân nóng chảy.", D: "Điện phân dung dịch." }, correct: "B" },
+            { id: 13, text: "Trong phản ứng tách kim loại Zn từ ZnO theo phương trình hóa học ZnO(s) + C(s) <sup>t°</sup>→ Zn(g) + CO(g), phương pháp tách kim loại nào sau đây đã được áp dụng?", options: { A: "Nhiệt luyện.", B: "Điện phân nóng chảy.", C: "Thủy luyện.", D: "Điện phân dung dịch." }, correct: "A" },
+            { id: 14, text: "Cho các phát biểu sau về tính chất của methylamine:<br>(a) Methylamine làm giấy quỳ tím ẩm hóa đỏ.<br>(b) Methylamine phản ứng được với HCl trong dung dịch.<br>(c) Methylamine không phản ứng được với dung dịch FeCl<sub>3</sub> ở điều kiện thường.<br>(d) Dung dịch methylamine phản ứng được với Cu(OH)<sub>2</sub>.<br>Số phát biểu đúng là", options: { A: "4.", B: "3.", C: "2.", D: "1." }, correct: "C" },
+            { id: 15, text: "Cho các phát biểu sau về tính chất của ethylamine:<br>(a) Ethylamine làm giấy quỳ tím ẩm hóa đỏ.<br>(b) Ethylamine phản ứng được với HCl trong dung dịch.<br>(c) Ethylamine không phản ứng được với dung dịch FeCl<sub>3</sub> ở điều kiện thường.<br>(d) Dung dịch ethylamine phản ứng được với Cu(OH)<sub>2</sub>.<br>Số phát biểu đúng là", options: { A: "3.", B: "2.", C: "4.", D: "1." }, correct: "B" },
+            { id: 16, text: "Cho thế điện cực chuẩn của Ag<sup>+</sup>/Ag và Zn<sup>2+</sup>/Zn lần lượt là E°<sub>Ag⁺/Ag</sub> = +0,799 V và E°<sub>Zn²⁺/Zn</sub> = –0,763 V. Sức điện động chuẩn của pin Galvani (E°<sub>pin</sub>) tạo bởi hai cặp oxi hóa – khử Ag<sup>+</sup>/Ag và Zn<sup>2+</sup>/Zn được tính theo công thức nào sau đây?", options: { A: "E°<sub>pin</sub> = E°<sub>Ag⁺/Ag</sub> – E°<sub>Zn²⁺/Zn</sub>.", B: "E°<sub>pin</sub> = E°<sub>Ag⁺/Ag</sub> + E°<sub>Zn²⁺/Zn</sub>.", C: "E°<sub>pin</sub> = E°<sub>Zn²⁺/Zn</sub> – E°<sub>Ag⁺/Ag</sub>.", D: "E°<sub>pin</sub> = –(E°<sub>Ag⁺/Ag</sub> – E°<sub>Zn²⁺/Zn</sub>)." }, correct: "A" },
+            { id: 17, text: "Cho thế điện cực chuẩn của Cu<sup>2+</sup>/Cu và Zn<sup>2+</sup>/Zn lần lượt là E°<sub>Cu²⁺/Cu</sub> và E°<sub>Zn²⁺/Zn</sub>. Sức điện động của pin Galvani (E°<sub>pin</sub>) tạo bởi hai cặp oxi hóa – khử Cu<sup>2+</sup>/Cu và Zn<sup>2+</sup>/Zn được tính theo công thức nào dưới đây?", options: { A: "E°<sub>pin</sub> = E°<sub>Cu²⁺/Cu</sub> – E°<sub>Zn²⁺/Zn</sub>.", B: "E°<sub>pin</sub> = E°<sub>Zn²⁺/Zn</sub> – E°<sub>Cu²⁺/Cu</sub>.", C: "E°<sub>pin</sub> = E°<sub>Cu²⁺/Cu</sub> + E°<sub>Zn²⁺/Zn</sub>.", D: "E°<sub>pin</sub> = –E°<sub>Cu²⁺/Cu</sub> – E°<sub>Zn²⁺/Zn</sub>." }, correct: "A" },
+            { id: 18, text: "Phát biểu nào sau đây về fructose không đúng?", options: { A: "Fructose có công thức phân tử C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>.", B: "Fructose phản ứng được với Cu(OH)<sub>2</sub> trong môi trường kiềm ở điều kiện thường.", C: "Fructose thuộc loại monosaccharide.", D: "Fructose làm mất màu nước bromine ở điều kiện thường." }, correct: "D" },
+            { id: 19, text: "Phát biểu nào sau đây về glucose không đúng?", options: { A: "Glucose phản ứng được với thuốc thử Tollens.", B: "Glucose phản ứng được với nước bromine.", C: "Glucose có công thức phân tử C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>.", D: "Glucose thuộc loại disaccharide." }, correct: "D" },
+            { id: 20, text: "Cho phản ứng thuận nghịch sau: H<sub>2</sub>(g) + I<sub>2</sub>(g) ⇌ 2HI(g). Ở trạng thái cân bằng, nồng độ (mol·L⁻¹) của H<sub>2</sub>(g), I<sub>2</sub>(g) và HI(g) được kí hiệu lần lượt là [H<sub>2</sub>], [I<sub>2</sub>] và [HI]. Biểu thức hằng số cân bằng K<sub>c</sub> của phản ứng là", options: { A: "K<sub>c</sub> = [H<sub>2</sub>][I<sub>2</sub>] / [HI]<sup>2</sup>", B: "K<sub>c</sub> = [HI]<sup>2</sup> / ([H<sub>2</sub>][I<sub>2</sub>])", C: "K<sub>c</sub> = [HI] / ([H<sub>2</sub>][I<sub>2</sub>])", D: "K<sub>c</sub> = ([H<sub>2</sub>][I<sub>2</sub>]) / [HI]" }, correct: "B" },
+            { id: 21, text: "Cho phản ứng thuận nghịch sau: 2HI(g) ⇌ H<sub>2</sub>(g) + I<sub>2</sub>(g). Ở trạng thái cân bằng, nồng độ (mol.L–1) của H<sub>2</sub>(g), I<sub>2</sub>(g) và HI(g) được kí hiệu lần lượt là [H<sub>2</sub>], [I<sub>2</sub>] và [HI]. Biểu thức hằng số cân bằng K<sub>c</sub> của phản ứng là", options: { A: "K<sub>c</sub> = [HI]<sup>2</sup> / ([H<sub>2</sub>][I<sub>2</sub>])", B: "K<sub>c</sub> = [H<sub>2</sub>][I<sub>2</sub>] / [HI]", C: "K<sub>c</sub> = ([H<sub>2</sub>][I<sub>2</sub>]) / [HI]<sup>2</sup>", D: "K<sub>c</sub> = [HI] / ([H<sub>2</sub>][I<sub>2</sub>])" }, correct: "C" },
+            { id: 22, text: "Số lượng phối tử trong phức chất [Co(NH<sub>3</sub>)<sub>6</sub>]<sup>3+</sup> là", options: { A: "6.", B: "7.", C: "3.", D: "1." }, correct: "A" },
+            { id: 23, text: "Số lượng phối tử trong phức chất [Zn(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> là", options: { A: "3.", B: "4.", C: "2.", D: "5." }, correct: "B" },
+            { id: 24, text: "Trong các phản ứng hữu cơ thường có sự tạo thành các tiểu phân trung gian hoạt động như gốc tự do, carbanion, carbocation. Carbocation là ion mang điện tích dương trên nguyên tử carbon. Có bao nhiêu carbocation trong số các tiểu phân (1), (2), (3) và (4)?", options: { A: "3.", B: "2.", C: "1.", D: "4." }, correct: "B" },
+            { id: 25, text: "Trong các phản ứng hữu cơ thường có sự tạo thành các tiểu phần trung gian hoạt động như gốc tự do, carbanion, carbocation. Carbocation là ion mang điện tích dương trên nguyên tử carbon. Có bao nhiêu carbocation trong số các tiểu phân (A), (B), (C) và (D)?", options: { A: "2.", B: "3.", C: "4.", D: "1." }, correct: "B" }, // Giữ đáp án đúng dựa vào file mẫu
+            { id: 26, text: "“…(1)… là những hợp chất hữu cơ trong phân tử có nhóm hydroxy liên kết với nguyên tử carbon no”. Nội dung phù hợp trong chỗ trống (1) là", options: { A: "Ketone.", B: "Phenol.", C: "Aldehyde.", D: "Alcohol." }, correct: "D" },
+            { id: 27, text: "“Phenol là những hợp chất hữu cơ trong phân tử có nhóm…(1)... liên kết trực tiếp với nguyên tử carbon của vòng benzen”. Nội dung phù hợp trong chỗ trống (1) là", options: { A: "amino.", B: "hydroxy.", C: "carbonyl.", D: "carboxyl." }, correct: "B" },
+            { id: 28, text: "Nhiệt tạo thành chuẩn (Δ<sub>f</sub>H°<sub>298</sub>) của MgCO<sub>3</sub>(s), MgO(s) và CO<sub>2</sub>(g) lần lượt là –1096,0 kJ·mol⁻¹; –602,0 kJ·mol⁻¹ và –393,5 kJ·mol⁻¹.<br>Biến thiên enthalpy chuẩn (Δ<sub>r</sub>H°<sub>298</sub>) của phản ứng MgCO<sub>3</sub>(s) → MgO(s) + CO<sub>2</sub>(g) là bao nhiêu?", options: { A: "–100,5 kJ.", B: "–494,0 kJ.", C: "+494,0 kJ.", D: "+100,5 kJ." }, correct: "D" },
+            { id: 29, text: "Nhiệt tạo thành chuẩn (Δ<sub>f</sub>H°<sub>298</sub>) của MgO(s), CO<sub>2</sub>(g) và MgCO<sub>3</sub>(s) lần lượt là –602,0 kJ.mol–1; –393,5 kJ.mol–1 và –1 096,0 kJ.mol–1.<br>Biến thiên enthalpy chuẩn (Δ<sub>r</sub>H°<sub>298</sub>) của phản ứng MgO(s) + CO<sub>2</sub>(g) → MgCO<sub>3</sub>(s) là bao nhiêu?", options: { A: "–494,0 kJ.", B: "+494,0 kJ.", C: "+100,5 kJ.", D: "–100,5 kJ." }, correct: "D" },
+            { id: 30, text: "Silicon (Si) là chất bán dẫn quan trọng, được sử dụng rộng rãi trong chế tạo các vi mạch và thiết bị điện tử. Ở trạng thái cơ bản, cấu hình electron của nguyên tử Si (số hiệu nguyên tử bằng 14) là", options: { A: "1s²2s²2p⁶3s²3p¹.", B: "1s²2s²2p⁶3s³3p¹.", C: "1s²2s²2p⁶3p²3s².", D: "1s²2s²2p⁶3s²3p²." }, correct: "D" },
+            { id: 31, text: "<i>Thông tin: Các công trình bằng thép (hợp kim của Fe và C) dễ bị ăn mòn điện hóa khi tiếp xúc với nước biển. Một trong số các phương pháp bảo vệ các công trình bằng thép khỏi sự ăn mòn điện hóa là gắn các khối nhôm (Al), kẽm (Zn) hoặc hợp kim của chúng vào phần chìm dưới nước biển của công trình đó.</i><br><br>Cho các phát biểu sau về ăn mòn điện hóa và phương pháp bảo vệ đối với các công trình bằng thép nêu trên:<br>(a) Các khối nhôm hoặc khối kẽm bảo vệ thép theo phương pháp điện hóa.<br>(b) Khi thép bị ăn mòn điện hóa, sắt trong thép bị oxi hoá.<br>(c) Thép bị ăn mòn điện hóa mà không cần tiếp xúc với dung dịch chất điện li.<br>(d) Khi bảo vệ thép theo phương pháp điện hóa, nhôm hoặc kẽm đóng vai trò là cathode nên bị ăn mòn trước.<br>Số phát biểu đúng là", options: { A: "3.", B: "2.", C: "1.", D: "4." }, correct: "B" },
+            { id: 32, text: "Cho các phát biểu sau về ăn mòn điện hóa và phương pháp bảo vệ đối với các công trình bằng thép nêu trên:<br>(a) Các khối nhôm hoặc kẽm bảo vệ thép theo phương pháp điện hóa.<br>(b) Khi thép bị ăn mòn điện hóa, sắt trong thép bị oxi hóa.<br>(c) Thép bị ăn mòn điện hóa mà không cần tiếp xúc với dung dịch chất điện li.<br>(d) Khi được bảo vệ bằng phương pháp điện hóa, sắt đóng vai trò là anode nên không bị ăn mòn.<br>Số phát biểu đúng là", options: { A: "4.", B: "1.", C: "2.", D: "3." }, correct: "C" },
+            { id: 33, text: "Cho biết thế điện cực chuẩn của Na<sup>+</sup>/Na và Fe<sup>2+</sup>/Fe lần lượt là –2,713 V và –0,440 V. Khi thảo luận về phương pháp bảo vệ các công trình bằng thép nêu trên khỏi sự ăn mòn điện hóa, một học sinh đề xuất: “Có thể sử dụng khối kim loại natri (sodium, Na) thay thế cho các khối nhôm hoặc kẽm để bảo vệ các công trình bằng thép đó”. Một số nhận định đồng tình và không đồng tình về đề xuất này được đưa ra như sau:<br>(1) Sử dụng khối kim loại natri do kim loại này có tính khử mạnh hơn sắt.<br>(2) Có thể sử dụng khối kim loại natri do kim loại này và nhôm đều có khối lượng riêng nhỏ.<br>(3) Không thể sử dụng khối kim loại natri do kim loại này dễ phản ứng với nước biển.<br>(4) Không thể sử dụng khối kim loại natri do kim loại này có tính khử yếu hơn sắt.<br>Nhận định đúng là", options: { A: "nhận định (4).", B: "nhận định (3).", C: "nhận định (2).", D: "nhận định (1)." }, correct: "B" },
+            { id: 34, text: "Cho biết thế điện cực chuẩn của Ca<sup>2+</sup>/Ca và Fe<sup>2+</sup>/Fe lần lượt là –2,870 V và –0,440 V. Khi thảo luận về phương pháp bảo vệ các công trình bằng thép nêu trên khỏi sự ăn mòn điện hoá, một học sinh đề xuất: “Có thể sử dụng kim loại calcium (Ca) thay thế cho các khối nhôm hoặc kẽm để bảo vệ các công trình thép đó”. Một số nhận định đồng tình và không đồng tình với đề xuất này được nêu ra như sau:<br>(1) Có thể sử dụng khối kim loại calcium do kim loại này có tính khử mạnh hơn sắt.<br>(2) Có thể sử dụng khối kim loại calcium do kim loại này và nhôm đều có khối lượng riêng nhỏ.<br>(3) Không thể sử dụng khối kim loại calcium do kim loại này dễ phản ứng với nước biển.<br>(4) Không thể sử dụng khối kim loại calcium do kim loại này có tính khử yếu hơn sắt.<br>Nhận định đúng là", options: { A: "nhận định (3).", B: "nhận định (2).", C: "nhận định (1).", D: "nhận định (4)." }, correct: "A" }
+        ];
+
+        // Biến toàn cục
+        let timerInterval;
+        let timeLeft = 1200; // 1200 giây
+        let isPlaying = false;
+        let hasSubmitted = false;
+        const totalQuestions = questionsData.length; // 34 câu
+
+        // Khởi tạo giao diện
+        window.onload = function() {
+            renderQuestions();
+        };
+
+        // Hàm thay thế alert() bằng thông báo UI
+        function showMessage(msg) {
+            const msgBox = document.getElementById('messageBox');
+            msgBox.innerText = msg;
+            msgBox.classList.remove('show-message');
+            void msgBox.offsetWidth; // trigger reflow
+            msgBox.classList.add('show-message');
+        }
+
+        // Hàm render câu hỏi vào DOM
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = ''; // Clear
+            
+            questionsData.forEach((q, index) => {
+                let optionsHtml = '';
+                for (const [key, value] of Object.entries(q.options)) {
+                    optionsHtml += `
+                        <label class="option-label" id="label_q${q.id}_${key}">
+                            <input type="radio" name="q${q.id}" value="${key}" disabled>
+                            <span><strong>${key}.</strong> ${value}</span>
+                        </label>
+                    `;
+                }
+
+                const qHtml = `
+                    <div class="question-item" id="question_item_${q.id}">
+                        <div class="question-text">Câu ${index + 1}. ${q.text}</div>
+                        <div class="options-grid">
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += qHtml;
+            });
+        }
+
+        // Bắt đầu làm bài
+        function startTest() {
+            const hoTen = document.getElementById('inputHoTen').value.trim();
+            const lop = document.getElementById('inputLop').value.trim();
+
+            if (hoTen === "" || lop === "") {
+                showMessage("Vui lòng điền đủ Họ và tên và Lớp để làm bài!");
+                return;
+            }
+
+            // Khóa input thông tin và nút Làm bài
+            document.getElementById('inputHoTen').disabled = true;
+            document.getElementById('inputLop').disabled = true;
+            document.getElementById('btnStart').disabled = true;
+            
+            // Mở khóa các ô chọn đáp án và nút Nộp bài
+            enableAllRadios();
+            document.getElementById('btnSubmit').disabled = false;
+            
+            // Đặt lại state
+            isPlaying = true;
+            hasSubmitted = false;
+            
+            // Bắt đầu đồng hồ
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            showMessage("Bắt đầu làm bài. Chúc bạn thi tốt!");
+        }
+
+        // Cập nhật đồng hồ đếm ngược
+        function updateTimer() {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('timerDisplay').innerText = "0";
+                if (!hasSubmitted && isPlaying) {
+                    showMessage("Hết thời gian! Hệ thống tự động nộp bài.");
+                    submitTest();
+                }
+                return;
+            }
+            timeLeft--;
+            document.getElementById('timerDisplay').innerText = timeLeft;
+        }
+
+        // Bật toàn bộ radio (khi bắt đầu hoặc làm lại)
+        function enableAllRadios() {
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(r => r.disabled = false);
+        }
+
+        // Khóa toàn bộ radio (khi nộp bài)
+        function disableAllRadios() {
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(r => r.disabled = true);
+        }
+
+        // Nộp bài và tính điểm
+        function submitTest() {
+            if (hasSubmitted) {
+                showMessage("Bạn đã nộp bài rồi, dữ liệu đã được ghi nhận!");
+                return;
+            }
+
+            clearInterval(timerInterval); // Dừng thời gian
+            isPlaying = false;
+            hasSubmitted = true;
+            
+            // Tính điểm
+            let correctCount = 0;
+            questionsData.forEach(q => {
+                const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+                if (selected && selected.value === q.correct) {
+                    correctCount++;
+                }
+            });
+
+            // Công thức: score = (correctCount × 10) / totalCount, làm tròn 1 chữ số thập phân.
+            let score = (correctCount * 10) / totalQuestions;
+            score = Math.round(score * 10) / 10;
+
+            // Hiển thị điểm
+            document.getElementById('scoreDisplay').innerText = score;
+            showMessage(`Bạn đã làm đúng ${correctCount}/${totalQuestions} câu. Điểm: ${score}`);
+
+            // Khóa/Mở nút
+            disableAllRadios();
+            document.getElementById('btnSubmit').disabled = true;
+            document.getElementById('btnShow').disabled = false;
+            document.getElementById('btnRetry').disabled = false;
+
+            // --- GỬI LÊN GOOGLE SHEET BẰNG FETCH ---
+            const hoTen = document.getElementById('inputHoTen').value.trim();
+            const lop = document.getElementById('inputLop').value.trim();
+
+            const dataPayload = {
+                hoTen: hoTen,
+                lop: lop,
+                diem: score,
+                soDung: correctCount,
+                tongSoCau: totalQuestions
+            };
+
+            // Nếu chưa chèn URL Web App thực tế thì bỏ qua việc báo lỗi fetch cho người dùng
+            if (WEB_APP_URL === "DÁN_LINK_WEB_APP_EXEC_VÀO_ĐÂY") {
+                console.warn("Chưa cấu hình WEB_APP_URL. Dữ liệu chưa được gửi đi.");
+                return;
+            }
+
+            fetch(WEB_APP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                body: JSON.stringify(dataPayload)
+            }).then(() => {
+                console.log("Đã gửi dữ liệu thành công!");
+            }).catch(error => {
+                console.error("Lỗi khi gửi dữ liệu: ", error);
+            });
+        }
+
+        // Hiện đáp án
+        function showAnswers() {
+            // Không được làm lại bài
+            document.getElementById('btnRetry').disabled = true;
+            document.getElementById('btnShow').disabled = true;
+
+            questionsData.forEach(q => {
+                // Xóa style cũ
+                for (const key of ['A', 'B', 'C', 'D']) {
+                    const label = document.getElementById(`label_q${q.id}_${key}`);
+                    if (label) {
+                        label.classList.remove('correct-ans', 'wrong-ans');
+                    }
+                }
+
+                // Tô màu đáp án đúng
+                const correctLabel = document.getElementById(`label_q${q.id}_${q.correct}`);
+                if (correctLabel) {
+                    correctLabel.classList.add('correct-ans');
+                }
+
+                // Kiểm tra đáp án học sinh chọn
+                const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+                if (selected && selected.value !== q.correct) {
+                    const wrongLabel = document.getElementById(`label_q${q.id}_${selected.value}`);
+                    if (wrongLabel) {
+                        wrongLabel.classList.add('wrong-ans');
+                    }
+                }
+            });
+            showMessage("Đã hiển thị đáp án chi tiết. (Không thể làm lại bài nữa)");
+        }
+
+        // Làm lại bài
+        function retryTest() {
+            // Khôi phục giao diện câu hỏi
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(r => {
+                r.checked = false;
+                r.disabled = false;
+            });
+
+            // Xóa màu đáp án (nếu có)
+            const labels = document.querySelectorAll('.option-label');
+            labels.forEach(l => l.classList.remove('correct-ans', 'wrong-ans'));
+
+            // Khôi phục điểm và đồng hồ
+            document.getElementById('scoreDisplay').innerText = '';
+            timeLeft = 1200;
+            document.getElementById('timerDisplay').innerText = timeLeft;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+
+            // Đặt lại state
+            isPlaying = true;
+            hasSubmitted = true; // GIỮ NGUYÊN TRUE ĐỂ KHÔNG GỬI LÊN GOOGLE SHEET NỮA KHI NỘP LẠI (Theo yêu cầu: gửi dữ liệu lên GS chỉ được thực hiện một lần duy nhất)
+
+            // Khóa/Mở nút
+            document.getElementById('btnSubmit').disabled = false;
+            document.getElementById('btnShow').disabled = true;
+            document.getElementById('btnRetry').disabled = true;
+
+            showMessage("Đã thiết lập lại. Bạn có thể làm lại bài (Kết quả lần này sẽ không lưu đè lên hệ thống).");
+        }
+    </script>
+</body>
+</html>
